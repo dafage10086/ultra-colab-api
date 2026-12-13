@@ -28,7 +28,7 @@ def main() -> None:
     ]
     print("Running:", " ".join(cmd))
     subprocess.run(cmd, cwd=str(ROOT), check=True)
-    print("\n✅ 打包完成！输出文件位于 dist/UltraColabAPI.exe，可直接压缩上传至 GitHub Releases。")
+    print("\n[OK] Build complete: dist/UltraColabAPI.exe")
 
 
 if __name__ == "__main__":

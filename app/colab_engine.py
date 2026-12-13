@@ -21,8 +21,10 @@ COMFY_BOOTSTRAP_SCRIPT = r"""
 import os, subprocess, sys, time, urllib.request
 from pathlib import Path
 
+MODES = __MODES_JSON__
 ROOT = Path('/content/UltraColabStudio')
 COMFY = ROOT / 'ComfyUI'
+DRIVE_CACHE = Path('/content/drive/MyDrive/UltraColabModels')
 ROOT.mkdir(parents=True, exist_ok=True)
 
 def run(cmd, cwd=None):
@@ -31,7 +33,42 @@ def run(cmd, cwd=None):
 
 if not COMFY.exists():
     run(['git', 'clone', '--depth', '1', 'https://github.com/comfyanonymous/ComfyUI.git', str(COMFY)])
-    run([sys.executable, '-m', 'pip', 'install', '-q', '-r', str(COMFY / 'requirements.txt')])
+    run([sys.executable, '-m', 'pip', 'install', '-q', '-r', str(COMFY / 'requirements.txt'), 'huggingface_hub'])
+
+os.environ['HF_XET_HIGH_PERFORMANCE'] = '1'
+from huggingface_hub import hf_hub_download
+
+MODELS = []
+if 'image' in MODES:
+    MODELS.extend([
+        ('ml-resources/flux-3-image-klein-comfy', 'diffusion_models/flux3-image-klein-base-bf16.safetensors', 'diffusion_models', 'flux3-image-klein-base-bf16.safetensors'),
+        ('ml-resources/flux-3-image-klein-comfy', 'text_encoders/qwen3vl_4b_bf16.safetensors', 'text_encoders', 'qwen3vl_4b_bf16.safetensors'),
+        ('ml-resources/flux-3-image-klein-comfy', 'vae/flux2-vae.safetensors', 'vae', 'flux2-vae.safetensors'),
+    ])
+if 'video' in MODES:
+    MODELS.extend([
+        ('Comfy-Org/MiniMax-H3', 'diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors', 'diffusion_models', 'minimax_h3_fl2va_pruned_int8_convrot.safetensors'),
+        ('Comfy-Org/MiniMax-H3', 'text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors', 'text_encoders', 'qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors'),
+        ('Comfy-Org/MiniMax-H3', 'vae/minimax_h3_video_vae_fp16.safetensors', 'vae', 'minimax_h3_video_vae_fp16.safetensors'),
+        ('Comfy-Org/MiniMax-H3', 'vae/minimax_h3_audio_vae_fp32.safetensors', 'vae', 'minimax_h3_audio_vae_fp32.safetensors'),
+        ('lightx2v/Minimax-h3-Turbo', 'minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors', 'loras', 'minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors'),
+    ])
+
+for repo_id, repo_path, sub, fname in MODELS:
+    dst = COMFY / 'models' / sub / fname
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists() and dst.stat().st_size > 10_000_000:
+        print(f'MODEL_CACHED: {fname}', flush=True)
+        continue
+    drive_file = DRIVE_CACHE / sub / fname
+    if drive_file.exists() and drive_file.stat().st_size > 10_000_000:
+        dst.symlink_to(drive_file)
+        print(f'MODEL_LINKED_DRIVE: {fname}', flush=True)
+        continue
+    print(f'DOWNLOADING: {repo_id}/{repo_path}', flush=True)
+    p = hf_hub_download(repo_id=repo_id, filename=repo_path, token=False)
+    dst.symlink_to(Path(p))
+    print(f'MODEL_READY: {fname}', flush=True)
 
 # Start ComfyUI on 127.0.0.1:8188 if not already alive
 alive = False
@@ -177,9 +214,10 @@ class ColabEngine:
                 )
                 self._log("ok", f"已成功领到官方 GPU 实例: {assigned['endpoint']}")
 
-                # 2. Bootstrap ComfyUI inside Colab runtime
-                self._log("info", "正在初始化云端 ComfyUI 推理引擎…")
-                out = await self.execute_python(COMFY_BOOTSTRAP_SCRIPT, timeout=180.0)
+                # 2. Bootstrap ComfyUI + public ungated models inside Colab runtime
+                self._log("info", f"正在自动部署 ComfyUI 并同步模型 ({', '.join(selected_modes)})…")
+                boot_code = COMFY_BOOTSTRAP_SCRIPT.replace("__MODES_JSON__", json.dumps(selected_modes))
+                out = await self.execute_python(boot_code, timeout=600.0)
                 if "COMFY_READY=True" not in out:
                     self._log("warn", f"ComfyUI 初始化输出: {out[-200:]}")
                 self._save_state(status="ready", started_at=time.time())

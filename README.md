@@ -1,85 +1,49 @@
-# 🚀 Ultra Colab API — 别让 Google AI Ultra 官方送的 A100 显卡吃灰！
+# 🚀 免费领取官方 80GB~96GB 顶级显卡算力 · 一键转 OpenAI 接口
 
-> **一句话大白话说明白这是干嘛的：**  
-> 如果你有 **Google AI Ultra** 订阅，官方本来就明确送了你 **A100 80GB 顶级显卡算力 + 30TB 超大云盘**。  
-> 但平时开网页折腾太麻烦？装上这个开源小工具，**Windows 解压双击、点 3 下鼠标**，直接把官方送的算力变成你自己电脑上的 **标准 OpenAI `/v1` 接口**——**高清画图（FLUX3）、生成 15 秒视频（MiniMax H3）、本地大模型对话（Qwen）**全都能一键接入 Cherry Studio、漫剧软件、New API 等任意工具！
-
----
-
-## 💬 交流与上手互助（没账号 / 不会配都能进群问）
-
-> ⭐ **使用前提**：本工具专为激活 **Google AI Ultra 官方订阅自带的 Colab A100 算力 + 30TB 云盘** 设计（普通免费号 15GB 云盘放不下 20GB+ 的大模型）。
->
-> - 如果你**还没有 Ultra 账号**，想了解怎么入手更划算、或者想先看看实测效果；
-> - 或者你在**安装、连代理、接漫剧/生图软件**时遇到任何小卡点，想直接拿群里整理好的现成工作流和安装包；
->
-> 欢迎扫码进 **AI 交流群（QQ 群号：`950916664`）**，大家平时都在群里互相交流玩法、分享最新绿色版和省算力技巧，新手也能少踩坑 👇
+> **直说重点，不绕弯子：**
+> 1. **这是干嘛的**：把 Google AI Ultra 官方明确送的 **80GB~96GB 顶级显卡（A100 / G4）+ 30TB 云盘**，全自动配好 **Colab + ComfyUI + FLUX3 / MiniMax H3 模型**，直接变成你本地的 **OpenAI `/v1` 接口**（画图 / 15 秒视频 / 对话全都能直接调）。
+> 2. **为什么用这个**：自己手动搭 Colab + ComfyUI + 找免登模型源 + 接接口动辄折腾一整天；用本工具，点一下自动装完直接吐出接口地址和 API Key。
+> 3. **算力收购 / 出售 & 互助群（QQ 群：`950916664`）**：
+>    - 💰 **手上有闲置 Ultra 算力用不完**：群里支持 **低价收购 / 对接出售你的算力**，别让官方送的算力白白过期浪费；
+>    - ⚡ **没有 Ultra 账号 / 不想自己配环境**：群里可直接 **低价买现成算力或成品 API**，也能交流怎么拿号、拿现成绿色安装包。
 
 <p align="center">
-  <img src="./assets/qq-group-qr.png" alt="AI交流群 QQ群号 950916664" width="260" />
+  <img src="./assets/qq-group-qr.png" alt="AI交流群 QQ群号 950916664" width="240" />
 </p>
 
 ---
 
-## ✨ 为什么大家都在用它？
+## 📥 怎么下载安装？（注意别下错！）
 
-- **100% 用你自己的官方权益**：不魔改、不绕限制，全在自己电脑本地跑，账号凭证只存在本地，代码完全开源透明。
-- **小白也能 3 分钟跑通**：不用懂 Python、不用敲黑框命令，全程中文网页点鼠标：
-  1. 双击 **`UltraColabAPI.exe`**（或源码目录里的 **`一键启动.bat`**）；
-  2. 点一下 **「连接 Google Ultra 账号」**（自动帮你检测 30TB 云盘和 A100 资格）；
-  3. 点一下 **「一键启动官方 A100 算力」** → 点 **「复制接口地址」** 和 **「复制 API Key」** 直接开用！
-- **生图 / 生视频 / 对话全家桶（标准 OpenAI `/v1` 协议）**：
-  - 🎨 **高清画图**：`POST /v1/images/generations`（`flux-3-fast` / `flux-3-pro`，A100 十几秒出 1024 大图）
-  - 🎬 **视频生成**：`POST /v1/videos` + `GET /v1/videos/{id}`（`minimax-h3-video`，支持 5~15 秒）
-  - 💬 **大模型对话**：`POST /v1/chat/completions`（`qwen-ultra-chat`）
-- **贴心省算力按钮**：界面右上角常驻 **「⏹ 不用时点我关机」**，用完顺手一点立刻释放云端显卡，一点不浪费官方送的算力单元。
+> ⚠️ **注意**：不要点右上角绿色 `Code → Download ZIP`（那是纯源码，需要自己装 Python）。  
+> **普通用户请直接下载免安装绿色版：**
+
+1. 点击右侧 **[Releases 页面](https://github.com/dafage10086/ultra-colab-api/releases)** → 下载最新版的 **`UltraColabAPI-Windows-x64.zip`**（或直接下 **`UltraColabAPI.exe`**）。
+2. 解压后**双击 `UltraColabAPI.exe`**，浏览器自动弹出中文操作页面（`http://127.0.0.1:8790`）。
+
+*(如果你是开发者想跑源码：下载源码后 Windows 双击 `一键启动.bat`，Mac/Linux 跑 `./start.sh`，Docker 跑 `docker compose up -d`。)*
 
 ---
 
-## 📥 怎么下载安装？（30 秒上手）
+## ⚡ 上手实操（就 4 步，不藏着掖着）
 
-### 方式一：Windows 懒人免安装版（最推荐）
-1. 点击页面右侧的 **[Releases](https://github.com/dafage10086/ultra-colab-api/releases)**，下载 **`UltraColabAPI-Windows-x64.zip`**（或直接下 `UltraColabAPI.exe`）。
-2. 解压后**双击运行**，浏览器会自动打开中文控制台：`http://127.0.0.1:8790`。
+1. **开启系统代理**：确保右上角显示 `🌐 Google 连通`。
+2. **连接你的 Google AI Ultra 账号**：首次填入你自己的 Google OAuth Client ID（不会弄进群拿 1 分钟图文）→ 点 **「连接 Google Ultra 账号」** → 自动检测 30TB 云盘与旗舰显卡资格。
+3. **一键部署 Colab + ComfyUI + 模型**：勾选你要用的 **高清画图（FLUX3） / 视频生成（MiniMax H3） / 对话** → 点 **「一键启动官方 A100 算力」**，工具自动领卡、自动装 ComfyUI、自动从公开免登源拉模型（首次等几分钟，以后复用云盘缓存秒开）。
+4. **复制接口直接用**：点 **「复制 Base URL」** 和 **「复制 API Key」**，直接填进 Cherry Studio、ChatBox、漫剧软件或 New API：
 
-### 方式二：源码一键运行（Windows / Mac / Linux）
-- **Windows**：下载源码解压后，双击 **`一键启动.bat`**。
-- **macOS / Linux**：
-  ```bash
-  chmod +x start.sh && ./start.sh
-  ```
-- **Docker 极客一键启动**：
-  ```bash
-  docker compose up -d
-  ```
-
----
-
-## 🔌 怎么填进 Cherry Studio / ChatBox / 漫剧软件 / New API？
-
-打开你常用的 AI 软件，选「自定义 OpenAI 接口」，把控制台第 3 步生成的两行直接粘贴进去就行：
-
-| 配置项 | 直接填这个 |
+| 填写项 | 内容 |
 | :--- | :--- |
-| **Base URL（接口地址）** | `http://127.0.0.1:8790/v1` |
-| **API Key** | 控制台自动生成的 `sk-ultra-...` |
-| **生图模型名** | `flux-3-fast`（极速 8 步）或 `flux-3-pro`（高清 28 步） |
-| **视频模型名** | `minimax-h3-video`（支持 `seconds: 5 ~ 15`） |
-| **对话模型名** | `qwen-ultra-chat` |
+| **Base URL** | `http://127.0.0.1:8790/v1` |
+| **API Key** | 页面自动生成的 `sk-ultra-...` |
+| **生图模型** | `flux-3-fast`（极速 8 步）/ `flux-3-pro`（高清 28 步） |
+| **视频模型** | `minimax-h3-video`（支持 5~15 秒） |
+| **对话模型** | `qwen-ultra-chat` |
 
----
-
-## ❓ 常见问题
-
-1. **普通免费 Google 账号能直接用吗？**  
-   普通免费号只有 15GB 云盘且没有 A100 算力，跑不动 20GB+ 的生图/视频大模型，所以需要 **Google AI Ultra** 账号。如果暂时还没有账号或想了解开通方法，可以先加上面的 **QQ 交流群（`950916664`）** 问问群友～
-2. **右上角提示“无法访问 Google”怎么办？**  
-   开一下你电脑常用的代理并勾选“系统代理 / TUN 模式”，刷新网页看到变绿（`🌐 Google 连通`）就能正常登录。
-3. **会泄露我的 Google 账号或 API Key 吗？**  
-   不会。所有登录凭证都只存在你电脑本地的 `data/` 文件夹里，不经过任何第三方服务器。
+用完点顶部大红按钮 **「⏹ 不用时点我关机」**，立刻释放显卡，省官方算力！
 
 ---
 
 ## 📄 开源协议
 
-基于 [MIT License](./LICENSE) 完全开源，觉得好用欢迎右上角点个 **⭐ Star** 支持一下！
+基于 [MIT License](./LICENSE) 完全开源，所有账号令牌仅保存在你本机 `data/` 目录，欢迎点 **⭐ Star** 收藏！
