@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ultra Colab API · 官方算力一键转接口</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a2e;
+      --card-2: #18233d;
+      --border: #253459;
+      --text: #eef3ff;
+      --muted: #98a9cc;
+      --brand: #4f8cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, #18274a, var(--bg) 55%);
+      color: var(--text); line-height: 1.55;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 60px; }
+    .hero {
+      background: linear-gradient(135deg, #162447, #1d2e5c);
+      border: 1px solid #324c85; border-radius: 18px; padding: 24px 26px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+    .ultra-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245, 158, 11, 0.16); color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: #1e2942; color: var(--muted); border: 1px solid var(--border);
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .badge.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .badge.err { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 22px; margin-bottom: 16px;
+    }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .step-title { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; margin: 0; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 9px 15px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--brand); transform: translateY(-1px); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn.ok { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .code-box {
+      background: #0a0f1d; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px; color: #c7d9ff; word-break: break-all; margin: 10px 0;
+    }
+    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+    .mode-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer;
+    }
+    .mode-item.active { border-color: var(--brand); background: rgba(79, 140, 255, 0.14); }
+    .mode-item h4 { margin: 0 0 4px; font-size: 15px; }
+    .mode-item p { margin: 0; font-size: 12px; color: var(--muted); }
+    .notice {
+      border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-top: 10px;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a;
+    }
+    .notice.ok { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+    .notice a { color: #93c5fd; font-weight: 700; }
+    input[type="text"], input[type="password"] {
+      background: #0a0f1d; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 9px; font-size: 13px; min-width: 240px; flex: 1;
+    }
+    .tip { position: fixed; right: 20px; bottom: 20px; background: #1e293b; border: 1px solid var(--brand); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 99; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .logs { max-height: 150px; overflow-y: auto; font-size: 12px; font-family: monospace; color: #a9bcdf; background: #0a0f1d; border-radius: 8px; padding: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="ultra-pill">⭐ 仅限 Google AI Ultra 官方订阅用户领取使用</div>
+      <h1 id="appTitle">Ultra Colab API · 官方算力一键转接口</h1>
+      <p>别让 Ultra 订阅官方送的 Colab A100 显卡和 30TB Drive 云盘吃灰！4 步点鼠标，直接变成标准 OpenAI /v1 接口。</p>
+    </div>
+    <div class="row">
+      <span id="netBadge" class="badge">网络检测中…</span>
+      <button id="btnStopHero" class="btn danger hidden" onclick="stopRuntime()">⏹ 不用时点我关机（省算力）</button>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="card-head">
+      <h3 class="step-title"><span class="step-num">1</span> 连接你的 Google AI Ultra 账号</h3>
+      <span id="googleBadge" class="badge">未连接</span>
+    </div>
+    <p class="muted" style="margin-top:0">本工具使用你本人账号里 <b>Google AI Ultra 官方明确赠送</b> 的 Colab GPU 算力与 Drive 存储空间，完全本地运行、不上传账号密码。</p>
+
+    <div id="oauthConfigBox" class="row" style="margin-bottom:10px">
+      <input id="inpClientId" type="text" placeholder="首次填入 Google OAuth Client ID（见 README 1分钟教程）" />
+      <input id="inpClientSecret" type="password" placeholder="Client Secret（可选）" />
+      <button class="btn" onclick="saveOauth()">保存凭证</button>
+    </div>
+
+    <div class="row">
+      <button id="btnGoogleLogin" class="btn primary" onclick="startGoogleLogin()">🔗 连接 Google Ultra 账号</button>
+      <button class="btn" onclick="refreshStatus(true)">🔄 重新检测 Ultra 资格</button>
+      <button id="btnLogout" class="btn hidden" onclick="logoutGoogle()">退出账号</button>
+    </div>
+    <div id="ultraNotice" class="notice hidden"></div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="card-head">
+      <h3 class="step-title"><span class="step-num">2</span> 选你要用的功能，一键领官方 A100 显卡</h3>
+      <span id="rtBadge" class="badge">未开机</span>
+    </div>
+    <div class="modes">
+      <div class="mode-item active" data-mode="image" onclick="toggleMode(this)">
+        <h4>🎨 高清画图（FLUX3）</h4>
+        <p>A100 约 11 秒出 1024×1024 高清图，支持 /v1/images/generations</p>
+      </div>
+      <div class="mode-item active" data-mode="video" onclick="toggleMode(this)">
+        <h4>🎬 视频生成（MiniMax H3）</h4>
+        <p>支持 5~15 秒高清视频与续写，支持 /v1/videos</p>
+      </div>
+      <div class="mode-item" data-mode="chat" onclick="toggleMode(this)">
+        <h4>💬 大模型对话（Qwen）</h4>
+        <p>在 Colab 跑本地开源大模型，支持 /v1/chat/completions</p>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnStart" class="btn primary" onclick="startRuntime()">🚀 一键启动官方 A100 算力</button>
+      <button id="btnStop" class="btn danger hidden" onclick="stopRuntime()">⏹ 一键关机（省官方算力）</button>
+      <span id="uptimeText" class="muted"></span>
+    </div>
+    <div id="rtLogs" class="logs hidden"></div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card">
+    <div class="card-head">
+      <h3 class="step-title"><span class="step-num">3</span> 一键复制地址和 Key，直接填进你的软件</h3>
+      <span class="badge ok">标准 OpenAI /v1 协议</span>
+    </div>
+    <div class="code-box" id="apiBox">加载中…</div>
+    <div class="row">
+      <button class="btn ok" onclick="copyText(state.base_url, '接口地址 (Base URL)')">📋 复制 Base URL</button>
+      <button class="btn ok" onclick="copyText(state.api_key, 'API Key')">🔑 复制 API Key</button>
+      <button class="btn" onclick="rotateKey()">🔄 更换 API Key</button>
+      <button class="btn" onclick="testModels()">🧪 测一下接口连通</button>
+    </div>
+    <p class="muted" style="margin-bottom:0">
+      直接填进 <b>Cherry Studio、ChatBox、New API、漫剧/视频软件</b> 等任意支持 OpenAI 接口的工具：<br/>
+      生图模型填 <code>flux-3-fast</code> / <code>flux-3-pro</code> · 视频模型填 <code>minimax-h3-video</code> · 对话填 <code>qwen-ultra-chat</code>
+    </p>
+  </div>
+</div>
+<div id="tip" class="tip"></div>
+
+<script>
+let state = { base_url: 'http://127.0.0.1:8790/v1', api_key: '', brand: {} };
+const selectedModes = new Set(['image', 'video']);
+
+function toast(msg) {
+  const t = document.getElementById('tip');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.style.display = 'none', 3200);
+}
+
+async function copyText(txt, label) {
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); toast('✅ 已复制 ' + label); }
+  catch { prompt('请按 Ctrl+C 复制 ' + label, txt); }
+}
+
+function toggleMode(el) {
+  const m = el.dataset.mode;
+  if (selectedModes.has(m)) { selectedModes.delete(m); el.classList.remove('active'); }
+  else { selectedModes.add(m); el.classList.add('active'); }
+}
+
+async function saveOauth() {
+  const client_id = document.getElementById('inpClientId').value.trim();
+  const client_secret = document.getElementById('inpClientSecret').value.trim();
+  const r = await fetch('/api/oauth/config', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({client_id, client_secret}) });
+  const d = await r.json();
+  if (!r.ok) return toast('❌ ' + (d.error || '保存失败'));
+  toast('✅ 已保存 OAuth 凭证，现在点「连接 Google Ultra 账号」即可！');
+  refreshStatus(false);
+}
+
+async function startGoogleLogin() {
+  const r = await fetch('/api/oauth/start', { method: 'POST' });
+  const d = await r.json();
+  if (!d.ok) return toast('⚠️ ' + d.error);
+  window.open(d.auth_url, '_blank');
+  toast('👉 请在弹出的 Google 页面点允许，完成后会自动返回！');
+}
+
+async function logoutGoogle() {
+  await fetch('/api/oauth/logout', { method: 'POST' });
+  toast('已退出 Google 账号');
+  refreshStatus(false);
+}
+
+async function startRuntime() {
+  const btn = document.getElementById('btnStart');
+  btn.disabled = true; btn.textContent = '⏳ 正在领取官方 A100 显卡并初始化…';
+  try {
+    const r = await fetch('/api/runtime/start', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ gpu: 'A100', high_ram: true, modes: Array.from(selectedModes) })
+    });
+    const d = await r.json();
+    if (!d.ok) toast('❌ 启动失败：' + d.error);
+    else toast('🎉 官方 A100 显卡已就绪，现在可以复制 API Key 直接调用了！');
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 一键启动官方 A100 算力';
+    refreshStatus(false);
+  }
+}
+
+async function stopRuntime() {
+  await fetch('/api/runtime/stop', { method: 'POST' });
+  toast('✅ 已安全关机，停止消耗官方算力');
+  refreshStatus(false);
+}
+
+async function rotateKey() {
+  const r = await fetch('/api/key/rotate', { method: 'POST' });
+  const d = await r.json();
+  state.api_key = d.api_key;
+  renderApiBox();
+  toast('🔑 已更换全新 API Key');
+}
+
+async function testModels() {
+  const r = await fetch('/v1/models', { headers: { 'Authorization': 'Bearer ' + state.api_key } });
+  const d = await r.json();
+  if (r.ok) toast('✅ 接口已连通！可用模型：' + d.data.map(x => x.id).join(', '));
+  else toast('❌ 接口校验失败：HTTP ' + r.status);
+}
+
+function renderApiBox() {
+  const masked = state.api_key ? (state.api_key.slice(0, 12) + '••••••' + state.api_key.slice(-4)) : '';
+  document.getElementById('apiBox').textContent = `Base URL: ${state.base_url}   |   API Key: ${masked}`;
+}
+
+async function refreshStatus(checkGoogle = false) {
+  const r = await fetch('/api/status?check_google=' + (checkGoogle ? 'true' : 'false'));
+  const d = await r.json();
+  state = d;
+  if (d.brand && d.brand.app_title) document.getElementById('appTitle').textContent = d.brand.app_title;
+  document.getElementById('oauthConfigBox').classList.toggle('hidden', d.oauth_configured);
+  renderApiBox();
+
+  const gb = document.getElementById('googleBadge');
+  const un = document.getElementById('ultraNotice');
+  document.getElementById('btnLogout').classList.toggle('hidden', !d.google.connected);
+
+  if (d.google.connected) {
+    gb.className = 'badge ok';
+    gb.textContent = '🟢 已连接' + (d.google.user && d.google.user.emailAddress ? ' · ' + d.google.user.emailAddress : '');
+    if (d.google.ultra) {
+      un.classList.remove('hidden');
+      if (d.google.ultra.eligible) {
+        un.className = 'notice ok';
+        un.innerHTML = '✅ <b>Ultra 资格检测通过！</b> ' + d.google.ultra.reasons.join(' ｜ ');
+      } else {
+        un.className = 'notice';
+        let fb = '';
+        if (d.brand && d.brand.fallback_api_url) {
+          fb = `<br/>👉 暂时没有 Ultra 账号？可直接体验免配置云端接口：<a href="${d.brand.fallback_api_url}" target="_blank">${d.brand.fallback_api_label || d.brand.fallback_api_url}</a>`;
+        }
+        un.innerHTML = '⚠️ <b>未检测到 Google AI Ultra 订阅配额</b>（本工具仅限 Ultra 用户领取使用）：<br/>' + d.google.ultra.reasons.join('；') + fb;
+      }
+    }
+  } else {
+    gb.className = 'badge'; gb.textContent = '⚪ 未连接';
+    un.classList.add('hidden');
+  }
+
+  const rt = d.runtime || {};
+  const rb = document.getElementById('rtBadge');
+  const running = rt.status === 'ready';
+  document.getElementById('btnStop').classList.toggle('hidden', !running);
+  document.getElementById('btnStopHero').classList.toggle('hidden', !running);
+  if (running) {
+    rb.className = 'badge ok'; rb.textContent = '🟢 运行中 · ' + (rt.gpu || 'A100');
+    document.getElementById('uptimeText').textContent = `已运行 ${Math.floor((rt.uptime_seconds || 0) / 60)} 分钟`;
+  } else if (rt.status === 'starting') {
+    rb.className = 'badge warn'; rb.textContent = '⏳ 开机初始化中…';
+  } else {
+    rb.className = 'badge'; rb.textContent = '⚪ 未开机';
+    document.getElementById('uptimeText').textContent = '';
+  }
+
+  const logsEl = document.getElementById('rtLogs');
+  if (rt.logs && rt.logs.length) {
+    logsEl.classList.remove('hidden');
+    logsEl.textContent = rt.logs.map(x => `[${x.time}] ${x.message}`).join('\n');
+    logsEl.scrollTop = logsEl.scrollHeight;
+  }
+}
+
+async function checkNet() {
+  const nb = document.getElementById('netBadge');
+  try {
+    const r = await fetch('/api/network/check');
+    const d = await r.json();
+    if (d.ok) { nb.className = 'badge ok'; nb.textContent = `🌐 Google 连通 (${d.latency_ms}ms)`; }
+    else { nb.className = 'badge err'; nb.textContent = '⚠️ 无法访问 Google（请先开系统代理）'; }
+  } catch {
+    nb.className = 'badge err'; nb.textContent = '⚠️ 网络检测失败';
+  }
+}
+
+refreshStatus(true);
+checkNet();
+</script>
+</body>
+</html>

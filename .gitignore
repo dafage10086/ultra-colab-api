@@ -1,0 +1,16 @@
+# Local runtime data & private credentials (NEVER commit)
+data/
+config.json
+.env
+*.sqlite3
+*.log
+
+# Python & build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.spec
+.pytest_cache/

@@ -1,0 +1,9 @@
+services:
+  ultra-colab-api:
+    build: .
+    container_name: ultra-colab-api
+    ports:
+      - "127.0.0.1:8790:8790"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

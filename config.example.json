@@ -1,0 +1,16 @@
+{
+  "host": "127.0.0.1",
+  "port": 8790,
+  "api_key": "",
+  "oauth": {
+    "client_id": "",
+    "client_secret": ""
+  },
+  "brand": {
+    "app_title": "Ultra Colab API · 官方算力一键转接口",
+    "fallback_api_label": "",
+    "fallback_api_url": "",
+    "community_label": "",
+    "community_url": ""
+  }
+}
